@@ -221,7 +221,7 @@ const SocioDashboardPage = () => {
               </div>
             )}
             {!isLoadingPaymentConfig && !isPaymentConfigError && <p className="mt-3 text-sm text-emerald-900">Titular: <strong>{paymentConfig?.titular_cuenta || 'Parque Industrial Jicamarca'}</strong></p>}
-            <p className="mt-3 text-sm text-emerald-900">Una vez hecho tu pago, envía el comprobante por WhatsApp a la administración de la Comisión de Electrificación para validar tu recibo.</p>
+            <p className="mt-3 text-sm text-emerald-900">Una vez hecho tu pago, envía el comprobante por WhatsApp a la Comisión de Electrificación para validar su recibo.</p>
           </div>
         </div>
       </section>}
