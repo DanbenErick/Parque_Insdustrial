@@ -1,5 +1,8 @@
-import 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import api from '../../api/axiosConfig';
 import { formatCalendarDate } from '../../utils/calendarDate';
+import { invalidateReceiptDateQueries } from './invalidateReceiptDateQueries';
 
 const formatPeriodo = (periodoStr) => {
   if (!periodoStr) return '';
@@ -24,8 +27,28 @@ const formatPeriodo = (periodoStr) => {
   return periodoStr;
 };
 
-const PeriodDetailDrawer = ({ drawerPeriodo, setDrawerPeriodo, handleEdit }) => {
+const PeriodDetailDrawer = ({ drawerPeriodo, onClose, handleEdit, isAdmin }) => {
+  const queryClient = useQueryClient();
+  const syncReceiptDates = useMutation({
+    mutationFn: async (periodoId) => {
+      const { data } = await api.post(`/periodos/${periodoId}/actualizar-fechas-recibos`);
+      return data.actualizados;
+    },
+    onSuccess: async (actualizados) => {
+      await invalidateReceiptDateQueries(queryClient);
+      if (actualizados === 0) {
+        toast.info('No hay recibos pendientes o vencidos sin pagos que requieran actualizar sus fechas.');
+      } else {
+        toast.success(actualizados === 1 ? 'Se actualizaron las fechas de 1 recibo.' : `Se actualizaron las fechas de ${actualizados} recibos.`);
+      }
+    },
+    onError: (error) => toast.error(error.response?.data?.error || 'No se pudieron actualizar las fechas de los recibos.'),
+  });
+
   if (!drawerPeriodo) return null;
+  const fechaEmision = drawerPeriodo.fecha_emision_recibo?.slice(0, 10);
+  const fechaVencimiento = drawerPeriodo.fecha_vencimiento?.slice(0, 10);
+  const fechasValidas = fechaEmision && fechaVencimiento && fechaVencimiento > fechaEmision;
 
   return (
     <>
@@ -49,7 +72,7 @@ const PeriodDetailDrawer = ({ drawerPeriodo, setDrawerPeriodo, handleEdit }) => 
       </style>
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] !m-0 animate-drawer-fade"
-        onClick={() => setDrawerPeriodo(null)}
+        onClick={onClose}
       />
       <div
         className="fixed inset-y-0 right-0 w-full md:w-[450px] bg-surface shadow-2xl z-[110] flex flex-col border-l border-outline-variant !m-0 animate-drawer-slide"
@@ -60,7 +83,7 @@ const PeriodDetailDrawer = ({ drawerPeriodo, setDrawerPeriodo, handleEdit }) => 
             <span className="material-symbols-outlined text-primary" translate="no">calendar_month</span>
             <h3 className="font-headline-sm font-bold text-on-surface">Detalle del Periodo</h3>
           </div>
-          <button onClick={() => setDrawerPeriodo(null)} className="p-2 hover:bg-surface-container rounded-full transition-colors text-on-surface-variant">
+          <button onClick={onClose} className="p-2 hover:bg-surface-container rounded-full transition-colors text-on-surface-variant">
             <span className="material-symbols-outlined" translate="no">close</span>
           </button>
         </div>
@@ -178,6 +201,24 @@ const PeriodDetailDrawer = ({ drawerPeriodo, setDrawerPeriodo, handleEdit }) => 
                   <p className="text-xs font-medium text-error">Fecha de Corte</p>
                   <p className="text-sm font-bold text-error">{formatCalendarDate(drawerPeriodo.fecha_corte, 'No definido')}</p>
                 </div>
+                {isAdmin && (
+                  <div className="border-t border-outline-variant pt-3 space-y-2">
+                    <p className="text-xs text-on-surface-variant">
+                      {fechasValidas
+                        ? 'Aplica la emisión y el vencimiento a los recibos pendientes o vencidos sin pagos.'
+                        : 'Guarda una fecha de emisión y un vencimiento posterior en el periodo.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => syncReceiptDates.mutate(drawerPeriodo.id)}
+                      disabled={!fechasValidas || syncReceiptDates.isPending}
+                      className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-bold text-on-primary flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50"
+                    >
+                      <span className={`material-symbols-outlined text-[16px] ${syncReceiptDates.isPending ? 'animate-spin' : ''}`} aria-hidden="true" translate="no">sync</span>
+                      {syncReceiptDates.isPending ? 'Actualizando fechas…' : 'Actualizar fechas de los recibos'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -211,7 +252,7 @@ const PeriodDetailDrawer = ({ drawerPeriodo, setDrawerPeriodo, handleEdit }) => 
         <div className="p-6 border-t border-outline-variant bg-surface-container-lowest">
           <button
             onClick={() => {
-              setDrawerPeriodo(null);
+              onClose();
               handleEdit(drawerPeriodo);
             }}
             className="w-full py-3 bg-primary/10 text-primary hover:bg-primary/20 transition-colors rounded-lg font-bold flex justify-center items-center gap-2 border border-primary/20"

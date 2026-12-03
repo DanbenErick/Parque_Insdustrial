@@ -142,7 +142,7 @@ const Settings = () => {
                   <ProfileSettingsTab user={user} profile={profile} onProfileChange={handleProfileChange} account={tarifas} onAccountChange={handleAccountChange} isEditingAccount={isEditingAccount} setIsEditingAccount={setIsEditingAccount} isSavingAccount={isSavingAccount} onSaveAccount={handleSaveAccount} showPasswordForm={showPasswordForm} setShowPasswordForm={setShowPasswordForm} passwordForm={passwordForm} setPasswordForm={setPasswordForm} onPasswordChange={handlePasswordInputChange} onPasswordSave={handlePasswordSave} isChangingPassword={isChangingPassword} />
                 )}
                 {activeTab === 'tarifas' && <CargosSettingsTab />}
-                {activeTab === 'periodos' && <PeriodosSettingsTab />}
+                {activeTab === 'periodos' && <PeriodosSettingsTab isAdmin={isAdmin} />}
                 {activeTab === 'comprobante' && isAdmin && <TicketAssetsSettingsTab />}
                 {activeTab === 'notificaciones' && (
                   <section className="max-w-3xl space-y-5">

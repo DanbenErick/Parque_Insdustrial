@@ -30,13 +30,14 @@ const formatPeriodo = (periodoStr) => {
   return periodoStr;
 };
 
-const PeriodosSettingsTab = () => {
+const PeriodosSettingsTab = ({ isAdmin }) => {
   const { activeYear, addYear } = useYear();
   const queryClient = useQueryClient();
   const { data: periodos = [], isLoading } = useQuery(periodosQueryOptions);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPeriodo, setEditingPeriodo] = useState(null);
-  const [drawerPeriodo, setDrawerPeriodo] = useState(null);
+  const [drawerPeriodoId, setDrawerPeriodoId] = useState(null);
+  const drawerPeriodo = periodos.find((periodo) => periodo.id === drawerPeriodoId);
 
   const fetchPeriodos = () => queryClient.invalidateQueries({ queryKey: queryKeys.periodos });
 
@@ -131,7 +132,7 @@ const PeriodosSettingsTab = () => {
                   <tr
                     key={p.id}
                     className="hover:bg-surface-container-lowest transition-colors cursor-pointer group"
-                    onClick={() => setDrawerPeriodo(p)}
+                    onClick={() => setDrawerPeriodoId(p.id)}
                   >
                     <td className="py-2.5 px-4">
                       <span className="font-bold text-primary group-hover:underline">{formatPeriodo(p.mes_anio)}</span>
@@ -184,11 +185,9 @@ const PeriodosSettingsTab = () => {
 
       <PeriodDetailDrawer
         drawerPeriodo={drawerPeriodo}
-        setDrawerPeriodo={setDrawerPeriodo}
-        handleEdit={(p) => {
-          setEditingPeriodo(p);
-          setIsModalOpen(true);
-        }}
+        onClose={() => setDrawerPeriodoId(null)}
+        handleEdit={handleEdit}
+        isAdmin={isAdmin}
       />
     </div>
   );

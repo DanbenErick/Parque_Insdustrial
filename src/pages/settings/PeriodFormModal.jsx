@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import api from '../../api/axiosConfig';
 import { useYear } from '../../context/YearContext';
 import { useQueryClient } from '@tanstack/react-query';
+import { invalidateReceiptDateQueries } from './invalidateReceiptDateQueries';
 
 const monthNames = [
   { val: '01', name: 'Enero' },
@@ -190,9 +191,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
     try {
       if (isEditing) {
         await api.put(`/periodos/${initialData.id}`, payload);
-        for (const key of ['recibos', 'recibos-stats', 'reportes-recibos']) {
-          queryClient.invalidateQueries({ queryKey: [key] });
-        }
+        invalidateReceiptDateQueries(queryClient);
         toast.success("Periodo actualizado correctamente");
       } else {
         await api.post('/periodos', payload);
