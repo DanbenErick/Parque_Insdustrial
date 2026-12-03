@@ -7,6 +7,7 @@ import HistorialModal from '../billing/HistorialModal';
 import FullScreenLoader from '../../components/ui/FullScreenLoader';
 import { CargoLine, CargoLineConditional, InfoRow, SectionHeader } from './components/ReceiptDetailPrimitives';
 import { downloadBlob, MIME_TYPES } from '../../utils/downloadFile';
+import { formatCalendarDate } from '../../utils/calendarDate';
 import { buildReceiptPdfFilename } from '../billing/billingUtils';
 import { useAppNavigate } from '../../context/NavigationFeedbackContext';
 
@@ -613,10 +614,10 @@ const ReceiptDetail = ({ receiptId, onClose }) => {
                     <SectionHeader icon="calendar_month" title="Período de Facturación" />
                     <div className="space-y-2.5 mt-2">
                       <InfoRow label="Mes" value={formatPeriodo(recibo.mes_anio)} />
-                      <InfoRow label="Emisión" value={recibo.fecha_emision ? new Date(recibo.fecha_emision).toLocaleDateString('es-PE') : '-'} />
+                      <InfoRow label="Emisión" value={formatCalendarDate(recibo.fecha_emision)} />
                       <InfoRow
                         label="Vencimiento"
-                        value={recibo.fecha_vencimiento ? new Date(recibo.fecha_vencimiento).toLocaleDateString('es-PE') : '-'}
+                        value={formatCalendarDate(recibo.fecha_vencimiento)}
                         valueClassName={isVencido ? 'text-error' : 'text-on-surface font-bold'}
                         hasBorder={false}
                       />

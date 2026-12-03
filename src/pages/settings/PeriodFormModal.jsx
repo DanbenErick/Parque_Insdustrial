@@ -148,10 +148,10 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
       // Validar que la fecha sea válida antes de calcular
       if (!isNaN(emisionDate.getTime())) {
         const vencimientoDate = new Date(emisionDate);
-        vencimientoDate.setDate(emisionDate.getDate() + 6);
+        vencimientoDate.setUTCDate(emisionDate.getUTCDate() + 6);
 
         const corteDate = new Date(emisionDate);
-        corteDate.setDate(emisionDate.getDate() + 7);
+        corteDate.setUTCDate(emisionDate.getUTCDate() + 7);
 
         setFechaVencimiento(vencimientoDate.toISOString().split('T')[0]);
         setFechaCorte(corteDate.toISOString().split('T')[0]);

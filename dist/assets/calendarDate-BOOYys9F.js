@@ -1,0 +1,1 @@
+var e=(e,t=`-`)=>{if(!e)return t;let[n,r,i]=e.slice(0,10).split(`-`);return`${i}/${r}/${n}`};export{e as t};

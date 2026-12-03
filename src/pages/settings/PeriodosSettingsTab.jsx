@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { periodosQueryOptions, queryKeys } from '../../api/queryOptions';
 import { useYear } from '../../context/YearContext';
+import { formatCalendarDate } from '../../utils/calendarDate';
 import PeriodFormModal from './PeriodFormModal';
 import PeriodDetailDrawer from './PeriodDetailDrawer';
 
@@ -151,7 +152,7 @@ const PeriodosSettingsTab = () => {
                       </div>
                     </td>
                     <td className="py-2.5 px-4 text-[11px] text-on-surface-variant">
-                      {new Date(p.fecha_inicio).toLocaleDateString()} <span className="mx-1 opacity-70 font-medium">/</span> {new Date(p.fecha_fin).toLocaleDateString()}
+                      {formatCalendarDate(p.fecha_inicio)} <span className="mx-1 opacity-70 font-medium">/</span> {formatCalendarDate(p.fecha_fin)}
                     </td>
                     <td className="py-2.5 px-4 text-[11px] font-medium text-on-surface-variant truncate max-w-[120px]" title={p.creador_nombre || 'Sistema'}>
                       {p.creador_nombre ? p.creador_nombre.split(' ')[0] : 'Sistema'}

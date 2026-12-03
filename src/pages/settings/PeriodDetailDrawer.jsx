@@ -1,4 +1,5 @@
 import 'react';
+import { formatCalendarDate } from '../../utils/calendarDate';
 
 const formatPeriodo = (periodoStr) => {
   if (!periodoStr) return '';
@@ -150,11 +151,11 @@ const PeriodDetailDrawer = ({ drawerPeriodo, setDrawerPeriodo, handleEdit }) => 
               <div className="p-4 grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-on-surface-variant mb-1 font-bold">Inicio</p>
-                  <p className="text-sm font-bold text-on-surface">{new Date(drawerPeriodo.fecha_inicio).toLocaleDateString()}</p>
+                  <p className="text-sm font-bold text-on-surface">{formatCalendarDate(drawerPeriodo.fecha_inicio)}</p>
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-on-surface-variant mb-1 font-bold">Fin</p>
-                  <p className="text-sm font-bold text-on-surface">{new Date(drawerPeriodo.fecha_fin).toLocaleDateString()}</p>
+                  <p className="text-sm font-bold text-on-surface">{formatCalendarDate(drawerPeriodo.fecha_fin)}</p>
                 </div>
               </div>
             </div>
@@ -167,15 +168,15 @@ const PeriodDetailDrawer = ({ drawerPeriodo, setDrawerPeriodo, handleEdit }) => 
               <div className="p-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <p className="text-xs font-medium text-on-surface-variant">Emisión de Recibo</p>
-                  <p className="text-sm font-bold text-on-surface">{drawerPeriodo.fecha_emision_recibo ? new Date(drawerPeriodo.fecha_emision_recibo).toLocaleDateString() : 'No definido'}</p>
+                  <p className="text-sm font-bold text-on-surface">{formatCalendarDate(drawerPeriodo.fecha_emision_recibo, 'No definido')}</p>
                 </div>
                 <div className="flex justify-between items-center">
                   <p className="text-xs font-medium text-on-surface-variant">Vencimiento</p>
-                  <p className="text-sm font-bold text-on-surface">{drawerPeriodo.fecha_vencimiento ? new Date(drawerPeriodo.fecha_vencimiento).toLocaleDateString() : 'No definido'}</p>
+                  <p className="text-sm font-bold text-on-surface">{formatCalendarDate(drawerPeriodo.fecha_vencimiento, 'No definido')}</p>
                 </div>
                 <div className="flex justify-between items-center">
                   <p className="text-xs font-medium text-error">Fecha de Corte</p>
-                  <p className="text-sm font-bold text-error">{drawerPeriodo.fecha_corte ? new Date(drawerPeriodo.fecha_corte).toLocaleDateString() : 'No definido'}</p>
+                  <p className="text-sm font-bold text-error">{formatCalendarDate(drawerPeriodo.fecha_corte, 'No definido')}</p>
                 </div>
               </div>
             </div>
