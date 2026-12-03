@@ -2,6 +2,7 @@ import  { memo } from 'react';
 import { formatPeriod } from './billingUtils';
 import Badge from '../../components/ui/Badge';
 import { isMeterCut } from '../../utils/meterStatus';
+import ReceiptCutNotice from './components/ReceiptCutNotice';
 
 /**
  * BillingTableRow — A single row in the billing table.
@@ -17,7 +18,7 @@ const ESTADO_CONFIG = {
   'Pago Parcial': { bg: 'bg-orange-100', text: 'text-orange-800' },
 };
 
-const BillingTableRow = memo(({ recibo, onViewDetail, onViewHistorial, onViewPagos, onOpenMenu, isMenuOpen }) => {
+const BillingTableRow = memo(({ recibo, onViewDetail, onViewHistorial, onViewPagos, onOpenMenu, isMenuOpen, today, canRegisterCut }) => {
   const estado = ESTADO_CONFIG[recibo.estado] || ESTADO_CONFIG.Vencido;
 
   return (
@@ -74,18 +75,8 @@ const BillingTableRow = memo(({ recibo, onViewDetail, onViewHistorial, onViewPag
             <span className="truncate max-w-[200px] font-medium text-on-surface-variant text-[11px]">
               {recibo.socio || 'Desconocido'}
             </span>
-            {recibo.estado === 'Vencido' && !isMeterCut(recibo) && (
-              <span className="relative group/risk flex items-center justify-center">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-error"></span>
-                </span>
-                <span className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-error text-white text-[10px] font-bold rounded opacity-0 group-hover/risk:opacity-100 pointer-events-none whitespace-nowrap transition-opacity shadow-sm z-20">
-                  🚨 RIESGO DE CORTE
-                </span>
-              </span>
-            )}
           </button>
+          <ReceiptCutNotice receipt={recibo} today={today} canRegisterCut={canRegisterCut} />
           <div className="flex flex-col mt-0.5">
             <span className="font-data-mono text-[10px] text-on-surface-variant/70">DNI/RUC: {recibo.documento_identidad}</span>
             <span className="font-data-mono text-[10px] text-on-surface-variant/70 flex items-center gap-0.5 mt-0.5">

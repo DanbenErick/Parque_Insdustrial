@@ -2,6 +2,7 @@ import  { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import api from '../../api/axiosConfig';
 import { useYear } from '../../context/YearContext';
+import { useQueryClient } from '@tanstack/react-query';
 
 const monthNames = [
   { val: '01', name: 'Enero' },
@@ -20,6 +21,7 @@ const monthNames = [
 
 const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, existentes = [] }) => {
   const { activeYear } = useYear();
+  const queryClient = useQueryClient();
   const isEditing = !!initialData;
   const [isSaving, setIsSaving] = useState(false);
 
@@ -162,6 +164,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
     if (!tarifaKwh || !fechaInicio || !fechaFin || !fechaEmision || !fechaVencimiento || !fechaCorte) {
       return toast.error("Todos los campos son obligatorios.");
     }
+    if (fechaVencimiento <= fechaEmision) return toast.error('El vencimiento debe ser posterior a la fecha de emisión.');
 
     setIsSaving(true);
     const payload = {
@@ -177,6 +180,8 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
       factor_multiplicador: parseFloat(factorMultiplicador) || 1.0000,
       fecha_inicio: fechaInicio,
       fecha_fin: fechaFin,
+      fecha_inicio_lectura: initialData?.fecha_inicio_lectura?.split('T')[0] || null,
+      fecha_fin_lectura: initialData?.fecha_fin_lectura?.split('T')[0] || null,
       fecha_emision_recibo: fechaEmision,
       fecha_vencimiento: fechaVencimiento,
       fecha_corte: fechaCorte
@@ -185,6 +190,9 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
     try {
       if (isEditing) {
         await api.put(`/periodos/${initialData.id}`, payload);
+        for (const key of ['recibos', 'recibos-stats', 'reportes-recibos']) {
+          queryClient.invalidateQueries({ queryKey: [key] });
+        }
         toast.success("Periodo actualizado correctamente");
       } else {
         await api.post('/periodos', payload);

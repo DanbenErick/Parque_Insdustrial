@@ -9,6 +9,8 @@ export const MedidoresTable = ({
   medidores,
   searchTerm,
   handleSearchChange,
+  focusedMeterId,
+  onClearMeterFocus,
   handleSelectMember,
   lecturasPeriodoActivoMap,
   omisionesMap,
@@ -23,9 +25,11 @@ export const MedidoresTable = ({
 }) => {
   const scrollRef = React.useRef(null);
   const [savedScroll, setSavedScroll] = useState(0);
-  const [statusFilter, setStatusFilter] = useState('pending');
+  const [selectedFilter, setStatusFilter] = useState(focusedMeterId ? 'all' : 'pending');
+  const statusFilter = focusedMeterId ? 'all' : selectedFilter;
   const { actionMenu, setActionMenu, openActionMenu } = useFloatingActionMenu({ menuHeight: 212 });
   const showConnectionActions = statusFilter === 'all' && Boolean(onConnectionAction);
+  const focusedMeter = focusedMeterId ? medidores.find(meter => Number(meter.id) === focusedMeterId) : null;
 
   React.useEffect(() => {
     if (isVisible && scrollRef.current) {
@@ -77,16 +81,17 @@ export const MedidoresTable = ({
   }, [periodKey]);
 
   React.useEffect(() => {
-    if (isLoading || !periodKey || statusCounts.pending > 0 || autoSelectedPeriodRef.current === periodKey) return;
+    if (focusedMeterId || isLoading || !periodKey || statusCounts.pending > 0 || autoSelectedPeriodRef.current === periodKey) return;
     autoSelectedPeriodRef.current = periodKey;
     setStatusFilter(statusCounts.done > 0 ? 'done' : statusCounts.skipped > 0 ? 'skipped' : 'all');
-  }, [isLoading, periodKey, statusCounts.pending, statusCounts.done, statusCounts.skipped]);
+  }, [focusedMeterId, isLoading, periodKey, statusCounts.pending, statusCounts.done, statusCounts.skipped]);
 
   // Búsqueda local por todos los datos visibles y filtro por estado de trabajo.
   const filteredMedidores = useMemo(() => {
     const lowerTerm = searchTerm.trim().toLowerCase();
     return medidores
       .filter(meter => {
+        if (focusedMeterId) return Number(meter.id) === focusedMeterId;
         const isCut = isMeterCut(meter);
         if (statusFilter === 'cut' && !isCut) return false;
         if (statusFilter !== 'all' && statusFilter !== 'cut' && !isMeterOperative(meter)) return false;
@@ -120,7 +125,7 @@ export const MedidoresTable = ({
         }
         return (a.propietario || '').localeCompare(b.propietario || '', 'es');
       });
-  }, [medidores, searchTerm, statusFilter, lecturasPeriodoActivoMap, omisionesMap]);
+  }, [focusedMeterId, medidores, searchTerm, statusFilter, lecturasPeriodoActivoMap, omisionesMap]);
 
   const filterCopy = {
     pending: ['Medidores pendientes', 'Registre primero los medidores que aún faltan en este periodo.'],
@@ -160,6 +165,7 @@ export const MedidoresTable = ({
                   autoSelectedPeriodRef.current = periodKey;
                   setStatusFilter(value);
                   setActionMenu(null);
+                  onClearMeterFocus?.();
                 }}
                 aria-pressed={statusFilter === value}
                 className={`min-w-0 px-2.5 py-1.5 rounded-md text-[11px] font-bold transition-colors ${
@@ -183,7 +189,7 @@ export const MedidoresTable = ({
               placeholder="Socio, dirección, DNI o medidor..."
               className="w-full pl-8 pr-8 py-1.5 border border-outline-variant rounded-lg focus:border-primary focus:ring-1 focus:ring-primary/20 text-xs outline-none transition-all bg-white"
             />
-            {searchTerm && (
+            {(searchTerm || focusedMeterId) && (
               <button
                 type="button"
                 aria-label="Limpiar búsqueda"
@@ -196,6 +202,19 @@ export const MedidoresTable = ({
           </div>
         </div>
       </div>
+
+      {showConnectionActions && activePeriodo && focusedMeter && isMeterOperative(focusedMeter) && !isMeterCut(focusedMeter) && (
+        <div className="border-b border-outline-variant bg-surface-container-lowest px-4 py-2">
+          <button
+            type="button"
+            onClick={() => onConnectionAction('cut', focusedMeter, lecturasPeriodoActivoMap?.get(focusedMeter.num_serie))}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-error/20 bg-error/10 px-3 py-1.5 text-xs font-bold text-error hover:bg-error/15"
+          >
+            <span aria-hidden="true" className="material-symbols-outlined text-[16px]" translate="no">power_off</span>
+            Registrar corte
+          </button>
+        </div>
+      )}
 
       <div ref={scrollRef} className="overflow-x-auto custom-scrollbar flex-1">
         <div className="md:hidden divide-y divide-outline-variant/60">

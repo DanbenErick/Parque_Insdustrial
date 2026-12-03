@@ -38,9 +38,13 @@ import BillingActionMenu from './components/BillingActionMenu';
 import BillingMobileCard from './components/BillingMobileCard';
 import BillingCutMeters from './components/BillingCutMeters';
 
+const limaDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' });
+
 const Billing = () => {
   const { user } = useAuth();
   const canEmailAllReceipts = Number(user?.rol_id) === 1;
+  const canRegisterCut = user?.nombre_rol === 'Admin' && user.rutas?.includes('manual_billing');
+  const today = limaDate.format(new Date());
   const { activeYear } = useYear();
 
 
@@ -410,6 +414,8 @@ const Billing = () => {
                 onViewPayments={setPagosReciboModal}
                 onOpenMenu={handleOpenMenu}
                 isMenuOpen={actionMenu?.recibo?.id === recibo.id}
+                today={today}
+                canRegisterCut={canRegisterCut}
               />
             ))}
           </div>
@@ -464,6 +470,8 @@ const Billing = () => {
                       onViewPagos={setPagosReciboModal}
                       onOpenMenu={handleOpenMenu}
                       isMenuOpen={actionMenu?.recibo?.id === recibo.id}
+                      today={today}
+                      canRegisterCut={canRegisterCut}
                     />
                   ))
                 )}

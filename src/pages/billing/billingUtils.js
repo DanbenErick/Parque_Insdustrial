@@ -93,3 +93,10 @@ export const buildReceiptPdfFilename = (recibo) => {
 };
 
 export { downloadBlob, MIME_TYPES } from '../../utils/downloadFile';
+
+export const receiptHasCutNotice = (receipt, today) => (
+  Boolean(receipt.fecha_vencimiento_local) && receipt.fecha_vencimiento_local < today &&
+  !['Pagado', 'Anulado'].includes(receipt.estado) && Number(receipt.saldo_pendiente) > 0 &&
+  Number(receipt.medidor_conexion_id) > 0 && Number(receipt.medidor_operativo) === 1 &&
+  receipt.medidor_tipo !== 'Sin Medidor' && receipt.estado_conexion === 'CONECTADO'
+);

@@ -2,6 +2,7 @@ import React from 'react';
 import { formatPeriod } from '../billingUtils';
 import Badge from '../../../components/ui/Badge';
 import { isMeterCut } from '../../../utils/meterStatus';
+import ReceiptCutNotice from './ReceiptCutNotice';
 
 const STATUS_STYLES = {
   Pendiente: 'bg-yellow-100 text-yellow-800',
@@ -11,7 +12,7 @@ const STATUS_STYLES = {
   'Pago Parcial': 'bg-orange-100 text-orange-800',
 };
 
-const BillingMobileCard = ({ receipt, onViewDetail, onViewHistory, onViewPayments, onOpenMenu, isMenuOpen }) => {
+const BillingMobileCard = ({ receipt, onViewDetail, onViewHistory, onViewPayments, onOpenMenu, isMenuOpen, today, canRegisterCut }) => {
   const statusClass = STATUS_STYLES[receipt.estado] || STATUS_STYLES.Vencido;
   const canceledCount = Number(receipt.cantidad_anulados || 0);
   const address = receipt.medidor_direccion || receipt.direccion || 'Sin dirección';
@@ -50,6 +51,7 @@ const BillingMobileCard = ({ receipt, onViewDetail, onViewHistory, onViewPayment
         <span className="material-symbols-outlined text-[15px] shrink-0 text-primary/70" translate="no">location_on</span>
         <span className="min-w-0 break-words">{address}</span>
       </div>
+      <ReceiptCutNotice receipt={receipt} today={today} canRegisterCut={canRegisterCut} />
 
       <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-outline-variant/70 bg-surface-container-lowest p-2.5">
         <div>

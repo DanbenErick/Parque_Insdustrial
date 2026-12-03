@@ -1,4 +1,5 @@
 import  { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useYear } from '../../context/YearContext';
 import { useAuth } from '../../context/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,6 +24,7 @@ import { exportLecturasToExcel } from './utils/exportLecturasService';
 const ManualBilling = () => {
   const { activeYear } = useYear();
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
 
   // Data Hook
@@ -80,6 +82,16 @@ const ManualBilling = () => {
   const [selectedDetailRecord, setSelectedDetailRecord] = useState(null);
   const [connection, setConnection] = useState(null);
   const isAdmin = user?.nombre_rol === 'Admin';
+  const meterParam = searchParams.get('medidor');
+  const focusedMeterId = /^\d+$/.test(meterParam ?? '') ? Number(meterParam) : null;
+  const focusedMeter = focusedMeterId ? medidores.find(meter => Number(meter.id) === focusedMeterId) : null;
+
+  const clearMeterFocus = () => {
+    if (!focusedMeterId) return;
+    const params = new URLSearchParams(searchParams);
+    params.delete('medidor');
+    setSearchParams(params, { replace: true });
+  };
 
   const handleConnectionSaved = ({ estado_conexion }) => {
     billingData.setMedidores((meters) => meters.map((meter) => (
@@ -115,8 +127,13 @@ const ManualBilling = () => {
             <div className={selectedMember ? 'order-2 xl:order-1 min-w-0' : ''}>
               <MedidoresTable
                 medidores={medidores}
-                searchTerm={searchTerm}
-                handleSearchChange={handleSearchChange}
+                searchTerm={focusedMeter?.num_serie ?? searchTerm}
+                handleSearchChange={(event) => {
+                  clearMeterFocus();
+                  handleSearchChange(event);
+                }}
+                focusedMeterId={focusedMeterId}
+                onClearMeterFocus={clearMeterFocus}
                 handleSelectMember={handleSelectMember}
                 lecturasPeriodoActivoMap={lecturasPeriodoActivoMap}
                 omisionesMap={omisionesMap}
