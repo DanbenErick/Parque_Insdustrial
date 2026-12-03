@@ -1,6 +1,8 @@
 import  { useState } from 'react';
 import { useYear } from '../../context/YearContext';
 import { useAuth } from '../../context/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import PeriodFormModal from '../settings/PeriodFormModal';
 
 // Hooks
@@ -10,6 +12,7 @@ import { useBillingForms } from './hooks/useBillingForms';
 // Components
 import { BillingHeader } from './components/BillingHeader';
 import { MedidoresTable } from './components/MedidoresTable';
+import { MeterConnectionModal } from './components/MeterConnectionModal';
 import { RegistrationForm } from './components/RegistrationForm';
 
 import { AllReadingsModal } from './components/AllReadingsModal';
@@ -20,6 +23,7 @@ import { exportLecturasToExcel } from './utils/exportLecturasService';
 const ManualBilling = () => {
   const { activeYear } = useYear();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   // Data Hook
   const billingData = useBillingData(activeYear);
@@ -74,6 +78,20 @@ const ManualBilling = () => {
   } = billingForms;
 
   const [selectedDetailRecord, setSelectedDetailRecord] = useState(null);
+  const [connection, setConnection] = useState(null);
+  const isAdmin = user?.nombre_rol === 'Admin';
+
+  const handleConnectionSaved = ({ estado_conexion }) => {
+    billingData.setMedidores((meters) => meters.map((meter) => (
+      meter.id === connection.meter.id ? { ...meter, estado_conexion } : meter
+    )));
+    for (const key of ['medidores', 'lecturas', 'lecturas-omisiones', 'periodo-stats', 'medidor-conexion', 'recibos-stats', 'dashboard-detalle-periodo']) {
+      queryClient.invalidateQueries({ queryKey: [key] });
+    }
+    if (selectedMember?.id === connection.meter.id) closeForm();
+    setConnection(null);
+    toast.success(estado_conexion === 'CORTADO' ? 'Corte registrado' : 'Reconexión registrada');
+  };
 
   return (
     <main className="p-4 md:p-xl space-y-4 md:space-y-lg max-w-[1600px] mx-auto w-full flex-grow relative flex flex-col h-full">
@@ -104,9 +122,11 @@ const ManualBilling = () => {
                 omisionesMap={omisionesMap}
                 handleResumeOmission={handleResumeOmission}
                 activePeriodo={activePeriodo}
+                isLoading={billingData.isLoading}
                 selectedMeterId={selectedMember?.id}
                 onViewReading={(record) => setSelectedDetailRecord(record)}
                 onEditReading={handleEditFromTable}
+                onConnectionAction={isAdmin ? (mode, meter, reading) => setConnection({ mode, meter, reading, period: activePeriodo }) : undefined}
               />
             </div>
             {selectedMember && (
@@ -186,6 +206,9 @@ const ManualBilling = () => {
       />
 
       <PeriodFormModal isOpen={isPeriodModalOpen} onClose={() => setIsPeriodModalOpen(false)} onSuccess={fetchPeriodos} existentes={periodosFiltrados} />
+      {isAdmin && connection && (
+        <MeterConnectionModal {...connection} onClose={() => setConnection(null)} onSaved={handleConnectionSaved} />
+      )}
     </main>
   );
 };

@@ -122,6 +122,10 @@ export const useBillingForms = (dataHook, user) => {
   }, [searchTerm, medidores, lecturasPeriodoActivoMap, omisionesMap]);
 
   const handleEditFromTable = useCallback((record) => {
+    if (Number(record.es_lectura_corte)) {
+      toast.error('La lectura de corte se conserva en el historial.');
+      return;
+    }
     setEditModalData(record);
     setEditIsCambioMedidor(Number(record.es_cambio_medidor) === 1);
     setEditReadingVal(record.lectura_actual);

@@ -108,7 +108,7 @@ export const exportLecturasToExcel = async (medidores, lecturasMap, periodo) => 
       direccion: medidor.direccion || medidor.socio_direccion || '-',
       medidor: medidor.num_serie,
       isTR: isTR ? 'SÍ' : 'NO',
-      estado: registrado ? 'REGISTRADO' : 'PENDIENTE',
+      estado: medidor.estado_conexion === 'CORTADO' ? 'CORTADO' : registrado ? 'REGISTRADO' : 'PENDIENTE',
 
       antN: lectura ? Number(lectura.lectura_anterior || 0) : '-',
       actN: lectura ? Number(lectura.lectura_actual || 0) : '-',

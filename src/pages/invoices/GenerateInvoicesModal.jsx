@@ -52,12 +52,20 @@ const GenerateInvoicesModal = ({ isOpen, onClose, onSuccess, selectedPeriodoId, 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const medidoresConLectura = useMemo(() => new Set(lecturas
+    .filter(l => l.periodo === periodoSeleccionado?.mes_anio)
+    .map(l => Number(l.medidor_id))), [lecturas, periodoSeleccionado?.mes_anio]);
+  const medidoresFacturables = useMemo(() => medidores.filter(m => (
+    m.estado_conexion !== 'CORTADO' || medidoresConLectura.has(Number(m.id))
+  )), [medidores, medidoresConLectura]);
+  const medidoresFacturablesIds = useMemo(() => new Set(medidoresFacturables.map(m => Number(m.id))), [medidoresFacturables]);
+
   const options = useMemo(() => {
     let opts = [];
     usuarios.forEach(u => {
       const userMedidores = medidores.filter(m => m.usuario_id === u.id);
       if (userMedidores.length > 0) {
-        userMedidores.forEach(m => {
+        userMedidores.filter(m => medidoresFacturablesIds.has(Number(m.id))).forEach(m => {
           opts.push({
             usuarioId: u.id,
             medidorId: m.id,
@@ -81,7 +89,7 @@ const GenerateInvoicesModal = ({ isOpen, onClose, onSuccess, selectedPeriodoId, 
       }
     });
     return opts;
-  }, [usuarios, medidores]);
+  }, [usuarios, medidores, medidoresFacturablesIds]);
 
   const filteredOptions = useMemo(() => {
     if (!searchTerm) return options;
@@ -167,13 +175,8 @@ const GenerateInvoicesModal = ({ isOpen, onClose, onSuccess, selectedPeriodoId, 
     return periodStr;
   };
 
-  const totalMedidores = medidores.length;
-  // Una lectura es válida si pertenece a este periodo y a un medidor operativo
-  const lecturasValidas = lecturas.filter(l =>
-    l.periodo === periodoSeleccionado.mes_anio &&
-    medidores.some(m => m.num_serie === l.num_serie)
-  );
-  const cantidadLecturas = lecturasValidas.length;
+  const totalMedidores = medidoresFacturables.length;
+  const cantidadLecturas = medidoresFacturables.filter(m => medidoresConLectura.has(Number(m.id))).length;
   const lecturasFaltantes = totalMedidores - cantidadLecturas;
 
   const handleGenerate = async (soloLecturados = false) => {

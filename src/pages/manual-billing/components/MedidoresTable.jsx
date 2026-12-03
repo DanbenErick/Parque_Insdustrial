@@ -16,12 +16,15 @@ export const MedidoresTable = ({
   selectedMeterId,
   onViewReading,
   onEditReading,
+  onConnectionAction,
+  isLoading,
   isVisible = true
 }) => {
   const scrollRef = React.useRef(null);
   const [savedScroll, setSavedScroll] = useState(0);
   const [statusFilter, setStatusFilter] = useState('pending');
-  const { actionMenu, setActionMenu, openActionMenu } = useFloatingActionMenu({ menuHeight: 126 });
+  const { actionMenu, setActionMenu, openActionMenu } = useFloatingActionMenu({ menuHeight: 212 });
+  const showConnectionActions = statusFilter === 'all' && Boolean(onConnectionAction);
 
   React.useEffect(() => {
     if (isVisible && scrollRef.current) {
@@ -47,7 +50,7 @@ export const MedidoresTable = ({
   };
 
   const handleOpenActionMenu = (reading, medidor, event) => {
-    openActionMenu(event, { reading, medidor }, reading.id);
+    openActionMenu(event, { reading, medidor }, medidor.id);
   };
 
   const operationalMeters = useMemo(
@@ -56,20 +59,15 @@ export const MedidoresTable = ({
   );
 
   const statusCounts = useMemo(() => {
-    const registered = operationalMeters.reduce(
-      (total, meter) => total + (lecturasPeriodoActivoMap?.has(meter.num_serie) ? 1 : 0),
-      0
-    );
-    const skipped = operationalMeters.reduce(
-      (total, meter) => total + (!lecturasPeriodoActivoMap?.has(meter.num_serie) && omisionesMap?.has(Number(meter.id)) ? 1 : 0),
-      0
-    );
-    return {
-      all: operationalMeters.length,
-      done: registered,
-      skipped,
-      pending: Math.max(0, operationalMeters.length - registered - skipped)
-    };
+    const counts = { all: operationalMeters.length, done: 0, skipped: 0, pending: 0 };
+    for (const meter of operationalMeters) {
+      if (lecturasPeriodoActivoMap?.has(meter.num_serie)) counts.done++;
+      else if (meter.estado_conexion !== 'CORTADO') {
+        if (omisionesMap?.has(Number(meter.id))) counts.skipped++;
+        else counts.pending++;
+      }
+    }
+    return counts;
   }, [operationalMeters, lecturasPeriodoActivoMap, omisionesMap]);
 
   const periodKey = activePeriodo?.id || activePeriodo?.mes_anio || null;
@@ -81,10 +79,10 @@ export const MedidoresTable = ({
   }, [periodKey]);
 
   React.useEffect(() => {
-    if (!periodKey || statusCounts.pending > 0 || autoSelectedPeriodRef.current === periodKey) return;
+    if (isLoading || !periodKey || statusCounts.pending > 0 || autoSelectedPeriodRef.current === periodKey) return;
     autoSelectedPeriodRef.current = periodKey;
     setStatusFilter(statusCounts.done > 0 ? 'done' : statusCounts.skipped > 0 ? 'skipped' : 'all');
-  }, [periodKey, statusCounts.pending, statusCounts.done, statusCounts.skipped]);
+  }, [isLoading, periodKey, statusCounts.pending, statusCounts.done, statusCounts.skipped]);
 
   // Búsqueda local por todos los datos visibles y filtro por estado de trabajo.
   const filteredMedidores = useMemo(() => {
@@ -93,6 +91,7 @@ export const MedidoresTable = ({
       .filter(meter => {
         const isRegistered = lecturasPeriodoActivoMap?.has(meter.num_serie);
         const isSkipped = !isRegistered && omisionesMap?.has(Number(meter.id));
+        if (meter.estado_conexion === 'CORTADO' && (statusFilter === 'pending' || statusFilter === 'skipped')) return false;
         if (statusFilter === 'pending' && (isRegistered || isSkipped)) return false;
         if (statusFilter === 'done' && !isRegistered) return false;
         if (statusFilter === 'skipped' && !isSkipped) return false;
@@ -110,6 +109,7 @@ export const MedidoresTable = ({
       .sort((a, b) => {
         if (statusFilter === 'all') {
           const statusRank = (meter) => {
+            if (meter.estado_conexion === 'CORTADO') return 3;
             if (lecturasPeriodoActivoMap?.has(meter.num_serie)) return 2;
             if (omisionesMap?.has(Number(meter.id))) return 1;
             return 0;
@@ -153,7 +153,11 @@ export const MedidoresTable = ({
               <button
                 key={value}
                 type="button"
-                onClick={() => setStatusFilter(value)}
+                onClick={() => {
+                  autoSelectedPeriodRef.current = periodKey;
+                  setStatusFilter(value);
+                  setActionMenu(null);
+                }}
                 aria-pressed={statusFilter === value}
                 className={`min-w-0 px-2.5 py-1.5 rounded-md text-[11px] font-bold transition-colors ${
                   statusFilter === value
@@ -195,7 +199,8 @@ export const MedidoresTable = ({
           {filteredMedidores.length > 0 ? filteredMedidores.map((medidor) => {
             const reading = lecturasPeriodoActivoMap?.get(medidor.num_serie);
             const isLecturado = Boolean(reading);
-            const omission = !isLecturado ? omisionesMap?.get(Number(medidor.id)) : null;
+            const isCut = medidor.estado_conexion === 'CORTADO';
+            const omission = !isLecturado && !isCut ? omisionesMap?.get(Number(medidor.id)) : null;
             const meterAddress = medidor.direccion || medidor.socio_direccion || 'Sin dirección';
 
             return (
@@ -208,7 +213,9 @@ export const MedidoresTable = ({
                     <h4 className="font-bold text-sm text-on-surface leading-tight truncate">{medidor.propietario}</h4>
                     <p className="mt-1 text-[10px] text-on-surface-variant truncate" title={meterAddress}>{meterAddress}</p>
                   </div>
-                  {isLecturado ? (
+                  {isCut ? (
+                    <span className="shrink-0 rounded-full bg-red-100 px-2 py-1 text-[9px] font-bold uppercase text-red-800">Cortado</span>
+                  ) : isLecturado ? (
                     <span className="shrink-0 inline-flex items-center gap-1 bg-green-100 text-green-800 text-[9px] font-bold px-2 py-1 rounded-full uppercase">
                       <span className="material-symbols-outlined text-[12px]" translate="no">check_circle</span> Registrada
                     </span>
@@ -253,15 +260,17 @@ export const MedidoresTable = ({
                 )}
 
                 <div className="flex items-center gap-2 pt-1">
-                  {isLecturado ? (
+                  {(isLecturado || showConnectionActions) && (
                     <button
                       type="button"
                       onClick={(event) => handleOpenActionMenu(reading, medidor, event)}
-                      className={`h-9 flex-1 border rounded-lg text-[10px] font-bold inline-flex items-center justify-center gap-1 transition-colors ${actionMenu?.reading?.id === reading.id ? 'border-primary/30 bg-primary/10 text-primary' : 'border-outline-variant text-on-surface'}`}
+                      className={`h-9 flex-1 border rounded-lg text-[10px] font-bold inline-flex items-center justify-center gap-1 transition-colors ${actionMenu?.key === medidor.id ? 'border-primary/30 bg-primary/10 text-primary' : 'border-outline-variant text-on-surface'}`}
+                      aria-label={`Opciones del medidor ${medidor.num_serie}`}
                     >
                       <span className="material-symbols-outlined text-[17px]" translate="no">more_vert</span> Acciones
                     </button>
-                  ) : omission ? (
+                  )}
+                  {!isLecturado && !isCut && (omission ? (
                     <button
                       type="button"
                       onClick={() => handleResumeOmission(omission)}
@@ -277,7 +286,7 @@ export const MedidoresTable = ({
                     >
                       Registrar <span className="material-symbols-outlined text-[15px]" translate="no">arrow_forward</span>
                     </button>
-                  )}
+                  ))}
                 </div>
               </article>
             );
@@ -313,7 +322,8 @@ export const MedidoresTable = ({
               filteredMedidores.map((medidor) => {
                 const reading = lecturasPeriodoActivoMap?.get(medidor.num_serie);
                 const isLecturado = Boolean(reading);
-                const omission = !isLecturado ? omisionesMap?.get(Number(medidor.id)) : null;
+                const isCut = medidor.estado_conexion === 'CORTADO';
+                const omission = !isLecturado && !isCut ? omisionesMap?.get(Number(medidor.id)) : null;
                 const meterAddress = medidor.direccion || medidor.socio_direccion || 'Sin dirección';
                 return (
                   <tr
@@ -362,7 +372,9 @@ export const MedidoresTable = ({
                       )}
                     </td>
                     <td className="px-4 py-2 text-center">
-                      {isLecturado ? (
+                      {isCut ? (
+                        <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-red-800">Cortado</span>
+                      ) : isLecturado ? (
                         <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                           <span className="material-symbols-outlined text-[12px]" translate="no">check_circle</span>
                           Lecturado
@@ -381,17 +393,18 @@ export const MedidoresTable = ({
                     </td>
                     <td className="px-4 py-2 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        {isLecturado ? (
+                        {(isLecturado || showConnectionActions) && (
                           <button
                             type="button"
                             onClick={(event) => handleOpenActionMenu(reading, medidor, event)}
-                            className={`w-7 h-7 rounded-md inline-flex items-center justify-center transition-colors ${actionMenu?.reading?.id === reading.id ? 'bg-primary/15 text-primary ring-1 ring-primary/30' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'}`}
-                            title="Opciones de lectura"
-                            aria-label={`Opciones de lectura de ${medidor.propietario}`}
+                            className={`w-7 h-7 rounded-md inline-flex items-center justify-center transition-colors ${actionMenu?.key === medidor.id ? 'bg-primary/15 text-primary ring-1 ring-primary/30' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'}`}
+                            title="Opciones del medidor"
+                            aria-label={`Opciones del medidor ${medidor.num_serie}`}
                           >
                             <span className="material-symbols-outlined text-[20px]" translate="no">more_vert</span>
                           </button>
-                        ) : omission ? (
+                        )}
+                        {!isLecturado && !isCut && (omission ? (
                           <button
                             type="button"
                             onClick={() => handleResumeOmission(omission)}
@@ -400,7 +413,7 @@ export const MedidoresTable = ({
                             <span className="material-symbols-outlined text-[14px]" translate="no">replay</span>
                             Reactivar
                           </button>
-                        ) : !isLecturado && (
+                        ) : (
                           <button
                             type="button"
                             onClick={() => onSelectClick(medidor)}
@@ -410,7 +423,7 @@ export const MedidoresTable = ({
                             Registrar
                             <span className="material-symbols-outlined text-[14px]" translate="no">arrow_forward</span>
                           </button>
-                        )}
+                        ))}
                       </div>
                     </td>
                   </tr>
@@ -442,6 +455,8 @@ export const MedidoresTable = ({
         onClose={() => setActionMenu(null)}
         onView={onViewReading}
         onEdit={onEditReading}
+        onConnectionAction={showConnectionActions ? onConnectionAction : undefined}
+        hasPeriod={Boolean(activePeriodo)}
       />
 
     </div>
