@@ -1,0 +1,1 @@
+var e=e=>e?.estado_conexion===`CORTADO`,t=e=>![!1,0,`0`].includes(e.operativo);export{t as n,e as t};

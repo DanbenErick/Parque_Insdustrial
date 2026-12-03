@@ -3,6 +3,7 @@ import { BadgeType } from './shared/BadgeType';
 import { fmtVal, parseSafe } from '../utils';
 import { useFloatingActionMenu } from '../../../hooks/useFloatingActionMenu';
 import ReadingActionMenu from './ReadingActionMenu';
+import { isMeterCut, isMeterOperative } from '../../../utils/meterStatus';
 
 export const MedidoresTable = ({
   medidores,
@@ -53,22 +54,19 @@ export const MedidoresTable = ({
     openActionMenu(event, { reading, medidor }, medidor.id);
   };
 
-  const operationalMeters = useMemo(
-    () => (medidores || []).filter(m => m.operativo !== false && m.operativo !== 0 && m.operativo !== '0'),
-    [medidores]
-  );
-
   const statusCounts = useMemo(() => {
-    const counts = { all: operationalMeters.length, done: 0, skipped: 0, pending: 0 };
-    for (const meter of operationalMeters) {
+    const counts = { all: medidores.length, done: 0, skipped: 0, pending: 0, cut: 0 };
+    for (const meter of medidores) {
+      if (isMeterCut(meter)) counts.cut++;
+      if (!isMeterOperative(meter)) continue;
       if (lecturasPeriodoActivoMap?.has(meter.num_serie)) counts.done++;
-      else if (meter.estado_conexion !== 'CORTADO') {
+      else if (!isMeterCut(meter)) {
         if (omisionesMap?.has(Number(meter.id))) counts.skipped++;
         else counts.pending++;
       }
     }
     return counts;
-  }, [operationalMeters, lecturasPeriodoActivoMap, omisionesMap]);
+  }, [medidores, lecturasPeriodoActivoMap, omisionesMap]);
 
   const periodKey = activePeriodo?.id || activePeriodo?.mes_anio || null;
   const autoSelectedPeriodRef = React.useRef(null);
@@ -87,11 +85,14 @@ export const MedidoresTable = ({
   // Búsqueda local por todos los datos visibles y filtro por estado de trabajo.
   const filteredMedidores = useMemo(() => {
     const lowerTerm = searchTerm.trim().toLowerCase();
-    return operationalMeters
+    return medidores
       .filter(meter => {
+        const isCut = isMeterCut(meter);
+        if (statusFilter === 'cut' && !isCut) return false;
+        if (statusFilter !== 'all' && statusFilter !== 'cut' && !isMeterOperative(meter)) return false;
         const isRegistered = lecturasPeriodoActivoMap?.has(meter.num_serie);
         const isSkipped = !isRegistered && omisionesMap?.has(Number(meter.id));
-        if (meter.estado_conexion === 'CORTADO' && (statusFilter === 'pending' || statusFilter === 'skipped')) return false;
+        if (isCut && (statusFilter === 'pending' || statusFilter === 'skipped')) return false;
         if (statusFilter === 'pending' && (isRegistered || isSkipped)) return false;
         if (statusFilter === 'done' && !isRegistered) return false;
         if (statusFilter === 'skipped' && !isSkipped) return false;
@@ -109,7 +110,7 @@ export const MedidoresTable = ({
       .sort((a, b) => {
         if (statusFilter === 'all') {
           const statusRank = (meter) => {
-            if (meter.estado_conexion === 'CORTADO') return 3;
+            if (isMeterCut(meter)) return 3;
             if (lecturasPeriodoActivoMap?.has(meter.num_serie)) return 2;
             if (omisionesMap?.has(Number(meter.id))) return 1;
             return 0;
@@ -119,13 +120,14 @@ export const MedidoresTable = ({
         }
         return (a.propietario || '').localeCompare(b.propietario || '', 'es');
       });
-  }, [operationalMeters, searchTerm, statusFilter, lecturasPeriodoActivoMap, omisionesMap]);
+  }, [medidores, searchTerm, statusFilter, lecturasPeriodoActivoMap, omisionesMap]);
 
   const filterCopy = {
     pending: ['Medidores pendientes', 'Registre primero los medidores que aún faltan en este periodo.'],
     all: ['Todos los medidores', 'Los pendientes aparecen primero para facilitar el trabajo.'],
     done: ['Lecturas registradas', 'Medidores que ya cuentan con lectura en este periodo.'],
-    skipped: ['Medidores omitidos', 'Revise los motivos y devuelva a pendientes cuando sea posible leerlos.']
+    skipped: ['Medidores omitidos', 'Revise los motivos y devuelva a pendientes cuando sea posible leerlos.'],
+    cut: ['Medidores cortados', 'Conexiones que tienen un corte vigente.']
   };
 
   // Remove local reset page logic
@@ -148,6 +150,7 @@ export const MedidoresTable = ({
               ['pending', 'Pendientes'],
               ['done', 'Registrados'],
               ['skipped', 'Omitidos'],
+              ['cut', 'Cortados'],
               ['all', 'Todos']
             ].map(([value, label]) => (
               <button
@@ -199,7 +202,7 @@ export const MedidoresTable = ({
           {filteredMedidores.length > 0 ? filteredMedidores.map((medidor) => {
             const reading = lecturasPeriodoActivoMap?.get(medidor.num_serie);
             const isLecturado = Boolean(reading);
-            const isCut = medidor.estado_conexion === 'CORTADO';
+            const isCut = isMeterCut(medidor);
             const omission = !isLecturado && !isCut ? omisionesMap?.get(Number(medidor.id)) : null;
             const meterAddress = medidor.direccion || medidor.socio_direccion || 'Sin dirección';
 
@@ -300,7 +303,7 @@ export const MedidoresTable = ({
                   ? 'No se encontraron medidores con esa búsqueda.'
                   : statusFilter === 'pending'
                     ? 'Todas las lecturas del periodo están registradas.'
-                    : 'No hay medidores para mostrar.'}
+                    : statusFilter === 'cut' ? 'No hay medidores con corte vigente.' : 'No hay medidores para mostrar.'}
               </p>
             </div>
           )}
@@ -322,7 +325,7 @@ export const MedidoresTable = ({
               filteredMedidores.map((medidor) => {
                 const reading = lecturasPeriodoActivoMap?.get(medidor.num_serie);
                 const isLecturado = Boolean(reading);
-                const isCut = medidor.estado_conexion === 'CORTADO';
+                const isCut = isMeterCut(medidor);
                 const omission = !isLecturado && !isCut ? omisionesMap?.get(Number(medidor.id)) : null;
                 const meterAddress = medidor.direccion || medidor.socio_direccion || 'Sin dirección';
                 return (
@@ -440,7 +443,7 @@ export const MedidoresTable = ({
                       ? 'No se encontraron medidores con esa búsqueda.'
                       : statusFilter === 'pending'
                         ? 'Todas las lecturas del periodo están registradas.'
-                        : 'No hay medidores para mostrar.'}
+                        : statusFilter === 'cut' ? 'No hay medidores con corte vigente.' : 'No hay medidores para mostrar.'}
                   </p>
                 </td>
               </tr>

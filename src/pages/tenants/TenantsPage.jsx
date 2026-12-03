@@ -13,6 +13,7 @@ import LoadingCurtain from '../../components/ui/LoadingCurtain';
 import TenantDirectory from './components/TenantDirectory';
 import { useFloatingActionMenu } from '../../hooks/useFloatingActionMenu';
 import TenantActionMenu from './components/TenantActionMenu';
+import { isMeterCut, isMeterOperative } from '../../utils/meterStatus';
 
 const TenantImportModal = lazy(() => import('./TenantImportModal'));
 
@@ -47,7 +48,7 @@ const TenantsAndSectors = () => {
     refetchAll,
   } = useTenants({
     search: debouncedSearch,
-    estado: filterEstado === 'Todos' ? '' : (filterEstado === 'Activos' ? 'activos' : 'suspendidos'),
+    estado: filterEstado === 'Todos' ? '' : filterEstado.toLowerCase(),
     rubro: filterRubro === 'Todos' ? '' : filterRubro,
   });
 
@@ -327,13 +328,15 @@ const TenantsAndSectors = () => {
     let result = flattenedTenants;
 
     // Filtro Estado
-    if (filterEstado !== 'Todos') {
+    if (filterEstado === 'Cortados') {
+      result = result.filter(t => isMeterCut(t.specificMedidor));
+    } else if (filterEstado !== 'Todos') {
       const wantActivo = filterEstado === 'Activos';
       result = result.filter(t => {
         const isOperativo = t.specificMedidor
-          ? (t.specificMedidor.operativo !== false && t.specificMedidor.operativo !== 0 && t.specificMedidor.operativo !== '0')
+          ? isMeterOperative(t.specificMedidor)
           : Boolean(t.es_activo);
-        return isOperativo === wantActivo;
+        return isOperativo === wantActivo && (!wantActivo || !isMeterCut(t.specificMedidor));
       });
     }
 

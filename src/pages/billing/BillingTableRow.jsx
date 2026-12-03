@@ -1,5 +1,7 @@
 import  { memo } from 'react';
 import { formatPeriod } from './billingUtils';
+import Badge from '../../components/ui/Badge';
+import { isMeterCut } from '../../utils/meterStatus';
 
 /**
  * BillingTableRow — A single row in the billing table.
@@ -48,6 +50,7 @@ const BillingTableRow = memo(({ recibo, onViewDetail, onViewHistorial, onViewPag
                   </span>
                 )}
             </button>
+            {isMeterCut(recibo) && <Badge variant="error">Cortado</Badge>}
             {Number(recibo.cantidad_anulados || 0) > 0 && (
               <button
                 type="button"
@@ -71,7 +74,7 @@ const BillingTableRow = memo(({ recibo, onViewDetail, onViewHistorial, onViewPag
             <span className="truncate max-w-[200px] font-medium text-on-surface-variant text-[11px]">
               {recibo.socio || 'Desconocido'}
             </span>
-            {recibo.estado === 'Vencido' && (
+            {recibo.estado === 'Vencido' && !isMeterCut(recibo) && (
               <span className="relative group/risk flex items-center justify-center">
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>

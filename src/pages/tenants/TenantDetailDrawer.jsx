@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import Badge from '../../components/ui/Badge';
+import { isMeterCut } from '../../utils/meterStatus';
 
 const getInitials = (name) => {
   if (!name) return '??';
@@ -136,9 +138,12 @@ const TenantDetailDrawer = ({ drawerTenant, setDrawerTenant, handleOpenEdit }) =
                         <div className="flex flex-col">
                           <span className="font-data-mono font-bold text-sm text-on-surface">{m.num_serie || 'Sin código'}</span>
                         </div>
-                        <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${badgeColor}`}>
-                          {displayTipo}
-                        </span>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${badgeColor}`}>
+                            {displayTipo}
+                          </span>
+                          {isMeterCut(m) && <Badge variant="error">Cortado</Badge>}
+                        </div>
                       </div>
                     );
                   })}

@@ -8,6 +8,9 @@ import {
   queryKeys,
 } from '../../../api/queryOptions';
 import { toast } from 'sonner';
+import { isMeterCut, isMeterOperative } from '../../../utils/meterStatus';
+
+const EMPTY_METERS = [];
 
 export const useBillingData = (activeYear) => {
   const queryClient = useQueryClient();
@@ -18,7 +21,8 @@ export const useBillingData = (activeYear) => {
   }), [activePeriodo?.mes_anio]);
 
   const { data: periodos = [], isLoading: isLoadingPeriodos, isError: isPeriodosError } = useQuery(periodosQueryOptions);
-  const { data: medidores = [], isLoading: isLoadingMedidores, isError: isMedidoresError } = useQuery(medidoresQueryOptions({ operativo: true }));
+  const { data: allMedidores = EMPTY_METERS, isLoading: isLoadingMedidores, isError: isMedidoresError } = useQuery(medidoresQueryOptions());
+  const medidores = useMemo(() => allMedidores.filter(meter => isMeterOperative(meter) || isMeterCut(meter)), [allMedidores]);
   const {
     data: lecturas = [],
     isLoading: isLoadingLecturas,
@@ -62,7 +66,7 @@ export const useBillingData = (activeYear) => {
   }, [queryClient]);
 
   const setMedidores = useCallback((value) => {
-    updateQueryData(queryKeys.medidores({ operativo: true }), value, []);
+    updateQueryData(queryKeys.medidores(), value, []);
   }, [updateQueryData]);
   const setPeriodos = useCallback((value) => {
     updateQueryData(queryKeys.periodos, value, []);

@@ -36,6 +36,7 @@ import BillingTableControls from './components/BillingTableControls';
 import { useFloatingActionMenu } from '../../hooks/useFloatingActionMenu';
 import BillingActionMenu from './components/BillingActionMenu';
 import BillingMobileCard from './components/BillingMobileCard';
+import BillingCutMeters from './components/BillingCutMeters';
 
 const Billing = () => {
   const { user } = useAuth();
@@ -51,6 +52,7 @@ const Billing = () => {
   const [fullScreenLoadingMessage, setFullScreenLoadingMessage] = useState(null);
   const [periodoToGenerate, setPeriodoToGenerate] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [showCutMeters, setShowCutMeters] = useState(false);
   const [showDeudasModal, setShowDeudasModal] = useState(false);
   const [historialReceiptId, setHistorialReceiptId] = useState(null);
 
@@ -328,7 +330,7 @@ const Billing = () => {
       )}
 
       <LoadingCurtain
-        isOpen={isLoading}
+        isOpen={isLoading && !showCutMeters}
         title="Preparando la facturación"
         subtitle="Consultando recibos, estadísticas y periodos disponibles."
       />
@@ -361,7 +363,15 @@ const Billing = () => {
           pendientesFacturar={pendientesFacturar}
         />
 
-        {/* Table Area */}
+        <div role="group" aria-label="Vista de facturación" className="flex flex-wrap gap-1">
+          {[[false, 'Recibos'], [true, 'Medidores cortados']].map(([cutView, label]) => (
+            <button key={label} type="button" aria-pressed={showCutMeters === cutView} onClick={() => setShowCutMeters(cutView)} className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${showCutMeters === cutView ? 'border-primary/20 bg-primary/10 text-primary' : 'border-outline-variant bg-white text-on-surface-variant hover:bg-surface-container'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {showCutMeters ? <BillingCutMeters /> : (
         <div className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm">
           <BillingTableControls
             searchTerm={searchTerm}
@@ -465,6 +475,7 @@ const Billing = () => {
             <span className="text-xs text-on-surface-variant font-medium">Mostrando todos los recibos del filtro seleccionado · {totalRecibos} registros</span>
           </div>
         </div>
+        )}
 
         {/* ======================== MODALS ======================== */}
 

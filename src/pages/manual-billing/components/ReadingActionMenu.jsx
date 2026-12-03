@@ -1,4 +1,5 @@
 import FloatingActionMenu from '../../../components/ui/FloatingActionMenu';
+import { isMeterCut, isMeterOperative } from '../../../utils/meterStatus';
 
 const ReadingActionMenu = ({ menu, onClose, onView, onEdit, onConnectionAction, hasPeriod }) => {
   if (!menu) return null;
@@ -7,7 +8,7 @@ const ReadingActionMenu = ({ menu, onClose, onView, onEdit, onConnectionAction, 
     onClose();
     callback?.(menu.reading);
   };
-  const cut = menu.medidor.estado_conexion === 'CORTADO';
+  const cut = isMeterCut(menu.medidor);
   const runConnection = (mode) => {
     onClose();
     onConnectionAction(mode, menu.medidor, menu.reading);
@@ -30,7 +31,7 @@ const ReadingActionMenu = ({ menu, onClose, onView, onEdit, onConnectionAction, 
       </button>}
       {onConnectionAction && (
         <>
-          <button type="button" className={actionClass} disabled={!cut && !hasPeriod} onClick={() => runConnection(cut ? 'reconnect' : 'cut')}>
+          <button type="button" className={actionClass} disabled={!isMeterOperative(menu.medidor) || (!cut && !hasPeriod)} onClick={() => runConnection(cut ? 'reconnect' : 'cut')}>
             <span className={`material-symbols-outlined text-[18px] ${cut ? 'text-primary' : 'text-error'}`} translate="no">{cut ? 'power' : 'power_off'}</span>
             {cut ? 'Registrar reconexión' : 'Registrar corte'}
           </button>

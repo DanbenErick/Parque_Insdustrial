@@ -1,7 +1,6 @@
 import React from 'react';
 import Badge from '../../../components/ui/Badge';
-
-const isMeterActive = (meter) => meter.operativo !== false && meter.operativo !== 0 && meter.operativo !== '0';
+import { isMeterCut, isMeterOperative } from '../../../utils/meterStatus';
 
 const TenantMobileCard = ({ tenant, onOpenDrawer, onOpenMenu, isMenuOpen }) => {
   const meter = tenant.specificMedidor;
@@ -46,7 +45,11 @@ const TenantMobileCard = ({ tenant, onOpenDrawer, onOpenMenu, isMenuOpen }) => {
               {meter.num_serie || 'Sin serie'}
             </span>
             {meterType && <Badge variant={meterType === 'Hora Punta' ? 'purple' : 'info'}>{meterType}</Badge>}
-            <Badge variant={isMeterActive(meter) ? 'success' : 'warning'}>{isMeterActive(meter) ? 'Activo' : 'Dado de baja'}</Badge>
+            {isMeterCut(meter) ? (
+              <Badge variant="error">Cortado</Badge>
+            ) : (
+              <Badge variant={isMeterOperative(meter) ? 'success' : 'warning'}>{isMeterOperative(meter) ? 'Activo' : 'Dado de baja'}</Badge>
+            )}
           </>
         ) : (
           <>

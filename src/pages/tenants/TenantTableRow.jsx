@@ -1,5 +1,6 @@
 import React from 'react';
 import Badge from '../../components/ui/Badge';
+import { isMeterCut, isMeterOperative } from '../../utils/meterStatus';
 
 
 
@@ -56,12 +57,12 @@ const TenantTableRow = ({ tenant, specificMedidor, onOpenDrawer, onOpenMenu, isM
       </td>
 
       <td className="px-4 py-2">
-        {specificMedidor ? (
-          (specificMedidor.operativo !== false && specificMedidor.operativo !== 0 && specificMedidor.operativo !== '0') ? (
-            <Badge variant="success">Activo</Badge>
-          ) : (
-            <Badge variant="warning">Dado de Baja</Badge>
-          )
+        {isMeterCut(specificMedidor) ? (
+          <Badge variant="error">Cortado</Badge>
+        ) : specificMedidor ? (
+          <Badge variant={isMeterOperative(specificMedidor) ? 'success' : 'warning'}>
+            {isMeterOperative(specificMedidor) ? 'Activo' : 'Dado de baja'}
+          </Badge>
         ) : (
           <Badge variant={tenant.es_activo ? 'success' : 'error'}>
             {tenant.es_activo ? 'Activo' : 'Suspendido'}

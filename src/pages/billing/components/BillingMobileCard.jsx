@@ -1,5 +1,7 @@
 import React from 'react';
 import { formatPeriod } from '../billingUtils';
+import Badge from '../../../components/ui/Badge';
+import { isMeterCut } from '../../../utils/meterStatus';
 
 const STATUS_STYLES = {
   Pendiente: 'bg-yellow-100 text-yellow-800',
@@ -28,6 +30,7 @@ const BillingMobileCard = ({ receipt, onViewDetail, onViewHistory, onViewPayment
                 {receipt.medidor_tipo === 'Tiempo Real' ? 'Hora punta' : receipt.medidor_tipo}
               </span>
             )}
+            {isMeterCut(receipt) && <Badge variant="error">Cortado</Badge>}
           </span>
           <span className="mt-2 block text-sm font-bold leading-5 text-on-surface break-words">{receipt.socio || 'Socio desconocido'}</span>
           <span className="mt-1 block font-data-mono text-[10px] text-on-surface-variant">DNI/RUC: {receipt.documento_identidad || '-'}</span>

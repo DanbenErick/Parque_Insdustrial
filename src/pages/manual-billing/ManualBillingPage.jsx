@@ -85,7 +85,7 @@ const ManualBilling = () => {
     billingData.setMedidores((meters) => meters.map((meter) => (
       meter.id === connection.meter.id ? { ...meter, estado_conexion } : meter
     )));
-    for (const key of ['medidores', 'lecturas', 'lecturas-omisiones', 'periodo-stats', 'medidor-conexion', 'recibos-stats', 'dashboard-detalle-periodo']) {
+    for (const key of ['medidores', 'lecturas', 'lecturas-omisiones', 'periodo-stats', 'medidor-conexion', 'tenants', 'tenants_stats', 'recibos', 'recibos-stats', 'dashboard-detalle-periodo']) {
       queryClient.invalidateQueries({ queryKey: [key] });
     }
     if (selectedMember?.id === connection.meter.id) closeForm();
