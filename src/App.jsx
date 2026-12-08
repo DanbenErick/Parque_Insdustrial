@@ -18,6 +18,7 @@ import ReloadPrompt from './components/ui/ReloadPrompt';
 import FullScreenLoader from './components/ui/FullScreenLoader';
 import AdminLoginNotifications from './components/auth/AdminLoginNotifications';
 import { useNavigationFeedback } from './context/NavigationFeedbackContext';
+import { isFiscalUser } from './utils/userRoles';
 
 // Componente de carga para Lazy Pages
 const PageLoader = () => (
@@ -31,6 +32,7 @@ const TenantsPage = lazy(() => import('./pages/tenants/TenantsPage'));
 const BillingPage = lazy(() => import('./pages/billing/BillingPage'));
 const PaymentsPage = lazy(() => import('./pages/payments/PaymentsPage'));
 const ReportsPage = lazy(() => import('./pages/reports/ReportsPage'));
+const FiscalReportsPage = lazy(() => import('./pages/reports/FiscalReportsPage'));
 const GenerateInvoicesPage = lazy(() => import('./pages/invoices/GenerateInvoicesPage'));
 const ReceiptDetailPage = lazy(() => import('./pages/receipt-detail/ReceiptDetailPage'));
 const ManualBillingPage = lazy(() => import('./pages/manual-billing/ManualBillingPage'));
@@ -103,6 +105,14 @@ function App() {
       />
       <AdminLoginNotifications />
       <ReloadPrompt />
+      {isFiscalUser(user) ? (
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/reports" element={<PageTransition><FiscalReportsPage /></PageTransition>} />
+            <Route path="*" element={<Navigate to="/reports" replace />} />
+          </Routes>
+        </Suspense>
+      ) : (
       <div className="bg-surface font-body-md text-on-surface antialiased flex flex-col md:flex-row h-[100dvh] w-full overflow-hidden relative">
 
         {/* Mobile Top Bar (Compacto y único) */}
@@ -203,6 +213,7 @@ function App() {
           {/* Footer removed per user request */}
         </div>
       </div>
+      )}
       <PwaInstallPrompt />
     </>
   );

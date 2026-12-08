@@ -1,5 +1,7 @@
 import ConfirmActionModal from '../../components/ui/ConfirmActionModal';
 import PdfPreviewModal from '../../components/ui/PdfPreviewModal';
+import { useAuth } from '../../context/AuthContext';
+import { FISCAL_ROLE_ID } from '../../utils/userRoles';
 import LoginHistoryTab from './LoginHistoryTab';
 import SessionHistoryTab from './SessionHistoryTab';
 import UserFormModal from './UserFormModal';
@@ -9,10 +11,17 @@ import { useUserManagement } from './hooks/useUserManagement';
 
 const UserManagement = () => {
   const users = useUserManagement();
+  const { user } = useAuth();
+  const canAddFiscal = Number(user?.rol_id) === 1;
 
   return (
     <main className="p-4 md:p-6 space-y-4 max-w-[1600px] mx-auto w-full flex-grow relative">
-      <UserManagementHeader activeTab={users.activeTab} onAdd={users.openAddModal} onTabChange={users.setActiveTab} />
+      <UserManagementHeader
+        activeTab={users.activeTab}
+        onAdd={() => users.openAddModal()}
+        onAddFiscal={canAddFiscal ? () => users.openAddModal(FISCAL_ROLE_ID) : undefined}
+        onTabChange={users.setActiveTab}
+      />
 
       {users.activeTab === 'usuarios' && (
         <UserDirectory

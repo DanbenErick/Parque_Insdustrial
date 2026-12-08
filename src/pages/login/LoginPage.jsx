@@ -3,6 +3,7 @@ import { useAppNavigate } from '../../context/NavigationFeedbackContext';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
+import { isFiscalUser } from '../../utils/userRoles';
 
 const LoginBackground = React.memo(() => (
   <div className="absolute inset-0 z-0">
@@ -69,7 +70,7 @@ const Login = () => {
         }
       } catch { /* El acceso sigue funcionando si el almacenamiento no está disponible. */ }
       toast.success('¡Bienvenido!');
-      navigate('/dashboard');
+      navigate(isFiscalUser(result.user) ? '/reports' : '/dashboard');
     } catch (error) {
       const errorMsg = error.message || 'Error al iniciar sesión';
       setLoginError(errorMsg);

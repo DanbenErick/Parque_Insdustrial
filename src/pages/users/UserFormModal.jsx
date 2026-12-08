@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import { FISCAL_ROLE_ID } from '../../utils/userRoles';
 
 const LABEL_CLASS = 'text-[10px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-0.5 after:content-["*"] after:text-error';
 const INPUT_CLASS = 'w-full bg-surface-container border border-outline-variant rounded-md px-3 py-1.5 text-xs focus:outline-none transition-colors';
@@ -9,11 +10,16 @@ const ERROR_CLASS = 'text-error text-[10px] mt-0.5 font-bold ml-1';
 
 const UserFormModal = ({ initialData, onSubmit, onClose, isSaving, isEdit, editingUser }) => {
   useBodyScrollLock(true);
+  const titleId = useId();
+  const roleId = useId();
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { control, register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: initialData,
     mode: 'onChange'
   });
+  const selectedRole = useWatch({ control, name: 'rol_id' });
+  const isCreatingFiscal = !isEdit && Number(selectedRole) === FISCAL_ROLE_ID;
+  const title = isEdit ? 'Editar Usuario' : isCreatingFiscal ? 'Registrar usuario fiscal' : 'Registrar Nuevo Usuario';
 
   // Cerrar con Escape
   useEffect(() => {
@@ -37,6 +43,9 @@ const UserFormModal = ({ initialData, onSubmit, onClose, isSaving, isEdit, editi
       }}
     >
       <form
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         onSubmit={handleSubmit(onFormSubmit)}
         className="bg-surface border border-outline-variant rounded-2xl shadow-2xl w-full max-w-lg max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 my-auto"
         onClick={(e) => e.stopPropagation()}
@@ -49,8 +58,8 @@ const UserFormModal = ({ initialData, onSubmit, onClose, isSaving, isEdit, editi
               <span className="material-symbols-outlined text-[20px]" translate="no">{isEdit ? 'edit' : 'person_add'}</span>
             </div>
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-bold text-on-surface tracking-tight leading-none truncate">
-                {isEdit ? 'Editar Usuario' : 'Registrar Nuevo Usuario'}
+              <h3 id={titleId} className="text-base sm:text-lg font-bold text-on-surface tracking-tight leading-none truncate">
+                {title}
               </h3>
               <p className="text-[11px] text-on-surface-variant mt-1 truncate">
                 {isEdit ? 'Modifique los datos y permisos de la cuenta' : 'Ingrese los datos para la nueva cuenta'}
@@ -75,14 +84,16 @@ const UserFormModal = ({ initialData, onSubmit, onClose, isSaving, isEdit, editi
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className={LABEL_CLASS}>Tipo de Rol</label>
+              <label htmlFor={roleId} className={LABEL_CLASS}>Tipo de Rol</label>
               <select
+                id={roleId}
                 {...register("rol_id")}
                 className={`${INPUT_CLASS} appearance-none focus:border-primary`}
                 disabled={isEdit && editingUser?.rol_id === 1}
               >
                 <option value="1">Administrador</option>
                 <option value="2">Operario (Moderador)</option>
+                <option value={FISCAL_ROLE_ID}>Fiscal</option>
               </select>
             </div>
             <div className="space-y-1">

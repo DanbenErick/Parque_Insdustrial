@@ -2,6 +2,7 @@ import  { createContext, useCallback, useContext, useMemo, useState } from 'reac
 import { useQuery } from '@tanstack/react-query';
 import { periodosQueryOptions } from '../api/queryOptions';
 import { useAuth } from './AuthContext';
+import { isFiscalUser } from '../utils/userRoles';
 
 const YearContext = createContext();
 
@@ -14,7 +15,7 @@ export const YearProvider = ({ children }) => {
   const isSocio = Number(user?.rol_id) === 3;
   const { data: periodos = [] } = useQuery({
     ...periodosQueryOptions,
-    enabled: isAuthenticated && !isSocio,
+    enabled: isAuthenticated && !isSocio && !isFiscalUser(user),
   });
 
   const availableYears = useMemo(() => {

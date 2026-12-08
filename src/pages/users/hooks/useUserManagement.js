@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import api from '../../../api/axiosConfig';
 import { fetchAllPages } from '../../../api/fetchAllPages';
 import { createBlobUrl, downloadBlob, MIME_TYPES } from '../../../utils/downloadFile';
+import { isFiscalUser } from '../../../utils/userRoles';
 
 const INITIAL_FORM = {
   rol_id: '2', nombre_razonsocial: '', correo: '', cargo_representante: '',
@@ -26,7 +27,7 @@ export const useUserManagement = () => {
     setIsLoading(true);
     try {
       const rawData = await fetchAllPages('/usuarios');
-      setUsersList(rawData.filter((user) => user.rol_id === 1 || user.rol_id === 2 || user.nombre_rol === 'Admin' || user.nombre_rol === 'Operario'));
+      setUsersList(rawData.filter((user) => isFiscalUser(user) || [1, 2].includes(Number(user.rol_id)) || ['Admin', 'Operario'].includes(user.nombre_rol)));
     } catch (error) {
       toast.error(error.message || 'Error al cargar usuarios');
     } finally {
@@ -48,7 +49,10 @@ export const useUserManagement = () => {
     );
   }, [usersList, searchTerm]);
 
-  const openAddModal = useCallback(() => { setFormData(INITIAL_FORM); setShowAddModal(true); }, []);
+  const openAddModal = useCallback((roleId = INITIAL_FORM.rol_id) => {
+    setFormData({ ...INITIAL_FORM, rol_id: String(roleId) });
+    setShowAddModal(true);
+  }, []);
   const openEditModal = useCallback((user) => {
     setFormData({
       rol_id: user.rol_id.toString(), nombre_razonsocial: user.nombre_razonsocial,
