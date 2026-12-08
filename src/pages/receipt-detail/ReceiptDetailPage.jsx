@@ -682,6 +682,14 @@ const ReceiptDetail = ({ receiptId, onClose }) => {
 
                   <div className="p-4 flex-grow space-y-2">
                     <CargoLine label="Energía Activa" amount={recibo.cargo_energia} className="text-on-surface-variant font-medium" />
+                    {recibo.energia_reactiva_inductiva != null && (
+                      <div>
+                        <CargoLine label="Energía Reactiva Inductiva" amount={recibo.cargo_energia_reactiva_inductiva} className="text-on-surface-variant font-medium" />
+                        <p className="mt-0.5 text-[10px] text-on-surface-variant">
+                          {Number(recibo.energia_reactiva_inductiva).toLocaleString('es-PE', { maximumFractionDigits: 4 })} kVARh × S/ {Number(recibo.precio_energia_reactiva_inductiva).toFixed(4)} / kVARh
+                        </p>
+                      </div>
+                    )}
                     <CargoLineConditional value={recibo.cargo_fijo} label="Cargo Fijo" className="text-on-surface-variant font-medium" />
                     <CargoLineConditional value={recibo.cargo_mantenimiento} label="Mantenimiento" className="text-on-surface-variant font-medium" />
                     <CargoLineConditional value={recibo.multa_manipulacion} label="Multa Manipulación" />

@@ -24,6 +24,7 @@ const FIELD_LABELS = {
   lectura_actual_punta: 'Lectura actual punta',
   consumo_calculado_punta: 'Consumo punta',
   factor_potencia: 'Energía reactiva',
+  energia_reactiva_inductiva: 'Energía reactiva inductiva',
   max_demanda_fuera_punta: 'Demanda fuera de punta',
   max_demanda_punta: 'Demanda punta',
   metodo_pago: 'Método de pago',

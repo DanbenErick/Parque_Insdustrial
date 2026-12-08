@@ -11,6 +11,7 @@ export const useBillingForms = (dataHook, user) => {
     lecturasPeriodoActivoMap,
     omisionesMap,
     setLecturas,
+    updateReadings,
     setOmisiones,
     setStats
   } = dataHook;
@@ -314,6 +315,7 @@ export const useBillingForms = (dataHook, user) => {
   const handleUpdateLectura = async (e) => {
     e.preventDefault();
     if (!editReadingVal || !editModalData || !editJustificacion) return;
+    const energiaReactivaInductiva = new FormData(e.currentTarget).get('energia_reactiva_inductiva');
 
     setIsSaving(true);
     try {
@@ -332,6 +334,9 @@ export const useBillingForms = (dataHook, user) => {
         lectura_actual: parseSafe(editReadingVal),
         lectura_actual_punta: editReadingValPunta ? parseSafe(editReadingValPunta) : 0,
         factor_potencia: editFactorPotencia ? parseSafe(editFactorPotencia) : 0,
+        ...(energiaReactivaInductiva !== null && {
+          energia_reactiva_inductiva: energiaReactivaInductiva === '' ? null : Number(energiaReactivaInductiva),
+        }),
         max_demanda_fuera_punta: editMaxDemandaFueraPunta ? parseSafe(editMaxDemandaFueraPunta) : 0,
         max_demanda_punta: editMaxDemandaPunta ? parseSafe(editMaxDemandaPunta) : 0,
         precio_factor_potencia: editPrecioReactiva ? parseSafe(editPrecioReactiva) : 0,
@@ -366,7 +371,7 @@ export const useBillingForms = (dataHook, user) => {
         }
       }
 
-      setLecturas(prev => prev.map(l => {
+      updateReadings(l => {
         if (l.id === editModalData.id) {
           return {
             ...l,
@@ -384,7 +389,7 @@ export const useBillingForms = (dataHook, user) => {
           };
         }
         return l;
-      }));
+      });
 
       setMedidores(prev => prev.map(m => m.num_serie === editModalData.num_serie ? {
         ...m,

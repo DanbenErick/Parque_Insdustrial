@@ -212,12 +212,29 @@ export const EditReadingModal = ({
                     <label className="text-[9px] font-bold text-purple-600 uppercase tracking-wider block mb-1">Energía Reactiva Capacitiva</label>
                     <div className="relative h-[48px]">
                       <input
-                        type="number" step="0.01" required
+                        type="number" step="0.0001" required
                         value={editFactorPotencia} onChange={(e) => setEditFactorPotencia(e.target.value)} placeholder="0.00"
                         className="w-full h-full bg-white border border-purple-300 hover:border-purple-500 focus:border-purple-500 rounded-lg pl-3 pr-12 text-lg font-data-mono font-bold text-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500/20 text-right shadow-sm transition-all"
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 font-bold text-[10px] text-on-surface-variant">kVARh</span>
                     </div>
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="edit-energia-reactiva-inductiva" className="text-[9px] font-bold text-purple-600 uppercase tracking-wider block mb-1">Energía Reactiva Inductiva</label>
+                  <div className="relative h-[48px]">
+                    <input
+                      id="edit-energia-reactiva-inductiva"
+                      name="energia_reactiva_inductiva"
+                      type="number"
+                      min="0"
+                      max="999999.9999"
+                      step="0.0001"
+                      defaultValue={editModalData.energia_reactiva_inductiva ?? ''}
+                      placeholder="0.0000"
+                      className="w-full h-full bg-white border border-purple-300 hover:border-purple-500 focus:border-purple-500 rounded-lg pl-3 pr-14 text-lg font-data-mono font-bold text-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500/20 text-right shadow-sm transition-all"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 font-bold text-[10px] text-on-surface-variant">kVARh</span>
                   </div>
                 </div>
               </>

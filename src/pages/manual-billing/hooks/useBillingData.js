@@ -74,6 +74,10 @@ export const useBillingData = (activeYear) => {
   const setLecturas = useCallback((value) => {
     updateQueryData(queryKeys.lecturas(lecturasParams), value, []);
   }, [lecturasParams, updateQueryData]);
+
+  const updateReadings = useCallback((updater) => {
+    queryClient.setQueriesData({ queryKey: ['lecturas'] }, (readings) => readings?.map(updater));
+  }, [queryClient]);
   const setOmisiones = useCallback((value) => {
     updateQueryData(queryKeys.omisiones(activePeriodo?.id), value, []);
   }, [activePeriodo?.id, updateQueryData]);
@@ -139,7 +143,7 @@ export const useBillingData = (activeYear) => {
   return {
     medidores, setMedidores,
     periodos, setPeriodos, fetchPeriodos,
-    lecturas, setLecturas,
+    lecturas, setLecturas, updateReadings,
     omisiones, setOmisiones, omisionesMap,
     activePeriodo, setActivePeriodo,
     periodosFiltrados,

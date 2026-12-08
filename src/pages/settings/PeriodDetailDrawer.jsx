@@ -156,6 +156,14 @@ const PeriodDetailDrawer = ({ drawerPeriodo, onClose, handleEdit, isAdmin }) => 
                     S/ {Number(drawerPeriodo.costo_potencia_fuera_punta || 0).toFixed(4)}
                   </p>
                 </div>
+                <div className="bg-surface border border-outline-variant rounded-xl p-3 shadow-sm">
+                  <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1 flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[14px] text-pink-600" aria-hidden="true" translate="no">electric_meter</span> Tarifa Reactiva Inductiva
+                  </p>
+                  <p className="font-data-mono font-bold text-base text-on-surface">
+                    S/ {Number(drawerPeriodo.precio_energia_reactiva_inductiva ?? 0).toFixed(4)} <span className="text-xs">/ kVARh</span>
+                  </p>
+                </div>
               </div>
             </div>
           </div>

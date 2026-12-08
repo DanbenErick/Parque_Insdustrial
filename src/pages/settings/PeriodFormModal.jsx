@@ -36,6 +36,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
   const [costoPotencia, setCostoPotencia] = useState('');
   const [costoPotenciaFueraPunta, setCostoPotenciaFueraPunta] = useState('');
   const [precioEnergiaReactiva, setPrecioEnergiaReactiva] = useState('');
+  const [precioEnergiaReactivaInductiva, setPrecioEnergiaReactivaInductiva] = useState('');
   const [factorMultiplicador, setFactorMultiplicador] = useState('1.0000');
   const [fechaInicio, setFechaInicio] = useState('');
   const [fechaFin, setFechaFin] = useState('');
@@ -61,6 +62,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
         setCostoPotencia(initialData.costo_potencia || '');
         setCostoPotenciaFueraPunta(initialData.costo_potencia_fuera_punta || '');
         setPrecioEnergiaReactiva(initialData.precio_energia_reactiva || '');
+        setPrecioEnergiaReactivaInductiva(initialData.precio_energia_reactiva_inductiva ?? '');
         setFactorMultiplicador(initialData.factor_multiplicador || '1.0000');
         setFechaInicio(initialData.fecha_inicio ? initialData.fecha_inicio.split('T')[0] : '');
         setFechaFin(initialData.fecha_fin ? initialData.fecha_fin.split('T')[0] : '');
@@ -87,6 +89,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
         let defaultCostoPotencia = '';
         let defaultCostoPotenciaFueraPunta = '';
         let defaultPrecioEnergiaReactiva = '';
+        let defaultPrecioEnergiaReactivaInductiva = '';
         let defaultFactorMultiplicador = '1.0000';
 
         if (existentes && existentes.length > 0) {
@@ -100,6 +103,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
           defaultCostoPotencia = ultimoPeriodo.costo_potencia || '';
           defaultCostoPotenciaFueraPunta = ultimoPeriodo.costo_potencia_fuera_punta || '';
           defaultPrecioEnergiaReactiva = ultimoPeriodo.precio_energia_reactiva || '';
+          defaultPrecioEnergiaReactivaInductiva = ultimoPeriodo.precio_energia_reactiva_inductiva ?? '';
           defaultFactorMultiplicador = ultimoPeriodo.factor_multiplicador || '1.0000';
         }
 
@@ -112,6 +116,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
         setCostoPotencia(defaultCostoPotencia);
         setCostoPotenciaFueraPunta(defaultCostoPotenciaFueraPunta);
         setPrecioEnergiaReactiva(defaultPrecioEnergiaReactiva);
+        setPrecioEnergiaReactivaInductiva(defaultPrecioEnergiaReactivaInductiva);
         setFactorMultiplicador(defaultFactorMultiplicador);
         setFechaInicio('');
         setFechaFin('');
@@ -176,6 +181,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
       costo_potencia: costoPotencia ? parseFloat(costoPotencia) : 0,
       costo_potencia_fuera_punta: costoPotenciaFueraPunta ? parseFloat(costoPotenciaFueraPunta) : 0,
       precio_energia_reactiva: precioEnergiaReactiva ? parseFloat(precioEnergiaReactiva) : 0,
+      precio_energia_reactiva_inductiva: Number(precioEnergiaReactivaInductiva),
       tarifa_mantenimiento_normal: tarifaMantenimientoNormal ? parseFloat(tarifaMantenimientoNormal) : 0,
       tarifa_mantenimiento_tiempo_real: tarifaMantenimientoTiempoReal ? parseFloat(tarifaMantenimientoTiempoReal) : 0,
       factor_multiplicador: parseFloat(factorMultiplicador) || 1.0000,
@@ -391,7 +397,7 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
 
                     <div className="flex flex-col bg-surface/60 backdrop-blur-sm p-3 rounded-xl border border-white/40 shadow-sm hover:shadow-md transition-shadow">
                       <label className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2 flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[14px] text-pink-600" translate="no">electric_meter</span> Costo Energía Reactiva
+                        <span className="material-symbols-outlined text-[14px] text-pink-600" translate="no">electric_meter</span> Tarifa Reactiva Capacitiva (kVARh)
                       </label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant text-sm">S/</span>
@@ -401,6 +407,26 @@ const PeriodFormModal = ({ isOpen, onClose, onSuccess, initialData = null, exist
                           value={precioEnergiaReactiva}
                           onChange={(e) => setPrecioEnergiaReactiva(e.target.value)}
                           placeholder="0.00"
+                          className="w-full bg-surface border border-outline-variant rounded-lg pl-8 pr-3 py-2 text-sm font-data-mono font-bold text-on-surface focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 shadow-sm transition-all"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col bg-surface/60 backdrop-blur-sm p-3 rounded-xl border border-white/40 shadow-sm hover:shadow-md transition-shadow">
+                      <label htmlFor="tarifa-reactiva-inductiva" className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-2 flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[14px] text-pink-600" aria-hidden="true" translate="no">electric_meter</span> Tarifa Reactiva Inductiva (kVARh)
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant text-sm">S/</span>
+                        <input
+                          id="tarifa-reactiva-inductiva"
+                          type="number"
+                          min="0"
+                          max="999999.9999"
+                          step="0.0001"
+                          value={precioEnergiaReactivaInductiva}
+                          onChange={(e) => setPrecioEnergiaReactivaInductiva(e.target.value)}
+                          placeholder="0.0000"
                           className="w-full bg-surface border border-outline-variant rounded-lg pl-8 pr-3 py-2 text-sm font-data-mono font-bold text-on-surface focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 shadow-sm transition-all"
                         />
                       </div>
