@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import Badge from '../../components/ui/Badge';
 import { isMeterCut } from '../../utils/meterStatus';
+import MeterTransferModal from './MeterTransferModal';
 
 const getInitials = (name) => {
   if (!name) return '??';
@@ -19,7 +20,8 @@ const DataItem = ({ icon, label, value }) => (
   </div>
 );
 
-const TenantDetailDrawer = ({ drawerTenant, setDrawerTenant, handleOpenEdit }) => {
+const TenantDetailDrawer = ({ drawerTenant, setDrawerTenant, handleOpenEdit, onTransferSuccess }) => {
+  const [transferMeter, setTransferMeter] = React.useState(null);
   useBodyScrollLock(Boolean(drawerTenant));
 
   useEffect(() => {
@@ -143,6 +145,7 @@ const TenantDetailDrawer = ({ drawerTenant, setDrawerTenant, handleOpenEdit }) =
                             {displayTipo}
                           </span>
                           {isMeterCut(m) && <Badge variant="error">Cortado</Badge>}
+                          {m.id && !isSinMedidor && <button type="button" onClick={() => setTransferMeter(m)} className="ml-1 inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/5 px-2 py-1 text-[10px] font-bold text-primary hover:bg-primary/10"><span className="material-symbols-outlined text-[14px]" translate="no">swap_horiz</span>Transferir</button>}
                         </div>
                       </div>
                     );
@@ -171,6 +174,16 @@ const TenantDetailDrawer = ({ drawerTenant, setDrawerTenant, handleOpenEdit }) =
           </button>
         </div>
       </div>
+      {transferMeter && <MeterTransferModal
+        meter={transferMeter}
+        currentOwner={drawerTenant}
+        onClose={() => setTransferMeter(null)}
+        onTransferred={async () => {
+          setTransferMeter(null);
+          setDrawerTenant(null);
+          await onTransferSuccess();
+        }}
+      />}
     </>,
     document.body
   );

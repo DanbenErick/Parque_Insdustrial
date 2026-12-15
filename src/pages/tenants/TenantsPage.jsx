@@ -546,6 +546,7 @@ const TenantsAndSectors = () => {
           drawerTenant={drawerTenant}
           setDrawerTenant={setDrawerTenant}
           handleOpenEdit={handleOpenEdit}
+          onTransferSuccess={refetchAll}
         />
       )}
 
